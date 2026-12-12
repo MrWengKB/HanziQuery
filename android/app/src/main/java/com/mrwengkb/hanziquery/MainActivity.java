@@ -14,6 +14,8 @@ import android.text.Html;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.view.WindowInsets;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.widget.FrameLayout;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -122,6 +124,13 @@ public class MainActivity extends Activity {
         });
 
         webView.loadUrl(START_URL);
+
+        // Android 13 起用新的返回键接口；目标 API 36 在 Android 16 上不再调用 onBackPressed()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            OnBackInvokedCallback backCallback = this::handleBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        }
 
         if (savedInstanceState == null && BuildConfig.UPDATE_CHECK) {
             checkForUpdate();
@@ -319,6 +328,11 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        handleBack(); // Android 12 及以下
+    }
+
+    /** 返回键：先关详情弹窗，再网页后退，最后退出 */
+    private void handleBack() {
         webView.evaluateJavascript(CLOSE_MODAL_JS, value -> {
             if ("true".equals(value)) {
                 return;

@@ -57,6 +57,9 @@ jobs:
           cp android/app/build/outputs/apk/direct/release/app-direct-release.apk HanziQuery.apk
           cp android/app/build/outputs/bundle/playRelease/app-play-release.aab HanziQuery.aab
           ls -la HanziQuery.apk HanziQuery.aab
+          # R8 混淆对照表：AAB 里已自带（Play 会自动使用），这里另存一份方便还原崩溃记录
+          cp android/app/build/outputs/mapping/playRelease/mapping.txt mapping-play.txt
+          cp android/app/build/outputs/mapping/directRelease/mapping.txt mapping-direct.txt
 
       - name: 保存为构建产物
         uses: actions/upload-artifact@v4
@@ -65,6 +68,8 @@ jobs:
           path: |
             HanziQuery.apk
             HanziQuery.aab
+            mapping-play.txt
+            mapping-direct.txt
 
       - name: 发布到 Releases（APK 和 AAB 分开，可直接下载）
         env:

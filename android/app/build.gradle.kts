@@ -85,7 +85,10 @@ android {
 
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            // R8：压缩、优化、混淆代码，并删掉没用到的资源；规则见 proguard-rules.pro
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -113,5 +116,5 @@ android {
 tasks.named("preBuild") { dependsOn(copyWebDirect, copyWebPlay) }
 
 dependencies {
-    implementation("androidx.webkit:webkit:1.11.0")
+    implementation("androidx.webkit:webkit:1.18.0")
 }
