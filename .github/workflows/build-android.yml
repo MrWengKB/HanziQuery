@@ -1,4 +1,4 @@
-name: 构建安卓 APK 和 AAB
+name: 构建安卓 APK
 
 on:
   push:
@@ -48,17 +48,15 @@ jobs:
             exit 1
           fi
 
-      - name: 编译 APK 和 AAB
+      - name: 编译 APK
         working-directory: android
-        run: gradle assembleDirectRelease bundlePlayRelease --no-daemon
+        run: gradle assembleDirectRelease --no-daemon
 
       - name: 重命名
         run: |
           cp android/app/build/outputs/apk/direct/release/app-direct-release.apk HanziQuery.apk
-          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab HanziQuery.aab
-          ls -la HanziQuery.apk HanziQuery.aab
-          # R8 混淆对照表：AAB 里已自带（Play 会自动使用），这里另存一份方便还原崩溃记录
-          cp android/app/build/outputs/mapping/playRelease/mapping.txt mapping-play.txt
+          ls -la HanziQuery.apk
+          # R8 混淆对照表，方便还原崩溃记录
           cp android/app/build/outputs/mapping/directRelease/mapping.txt mapping-direct.txt
 
       - name: 保存为构建产物
@@ -67,11 +65,9 @@ jobs:
           name: HanziQuery-android
           path: |
             HanziQuery.apk
-            HanziQuery.aab
-            mapping-play.txt
             mapping-direct.txt
 
-      - name: 发布到 Releases（APK 和 AAB 分开，可直接下载）
+      - name: 发布到 Releases（APK，可直接下载）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -82,13 +78,12 @@ jobs:
             echo "第 ${{ github.run_number }} 次构建。"
             echo
             echo "- **HanziQuery.apk**：手机直接下载安装（需要允许安装未知来源应用），完全离线可用。"
-            echo "- **HanziQuery.aab**：上架 Google Play 用，手机不能直接安装（Play 版不含自动检查更新，由 Play 商店负责更新）。"
             echo
             cat latest-notes.md
           } > release-notes.md
 
           gh release delete apk-latest --cleanup-tag -y || true
-          gh release create apk-latest HanziQuery.apk HanziQuery.aab \
+          gh release create apk-latest HanziQuery.apk \
             --title "识读字查询 ${VERSION:-（最新）}" \
             --notes-file release-notes.md \
             --latest
