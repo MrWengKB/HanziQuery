@@ -54,8 +54,8 @@ jobs:
 
       - name: 重命名
         run: |
-          cp android/app/build/outputs/apk/direct/release/app-direct-release.apk HanziQuery.apk
-          ls -la HanziQuery.apk
+          cp android/app/build/outputs/apk/direct/release/app-direct-release.apk HanziQuery_latest.apk
+          ls -la HanziQuery_latest.apk
           # R8 混淆对照表，方便还原崩溃记录
           cp android/app/build/outputs/mapping/directRelease/mapping.txt mapping-direct.txt
 
@@ -64,7 +64,7 @@ jobs:
         with:
           name: HanziQuery-android
           path: |
-            HanziQuery.apk
+            HanziQuery_latest.apk
             mapping-direct.txt
 
       - name: 发布到 Releases（APK，可直接下载）
@@ -77,13 +77,13 @@ jobs:
           {
             echo "第 ${{ github.run_number }} 次构建。"
             echo
-            echo "- **HanziQuery.apk**：手机直接下载安装（需要允许安装未知来源应用），完全离线可用。"
+            echo "- **HanziQuery_latest.apk**：手机直接下载安装（需要允许安装未知来源应用），完全离线可用。"
             echo
             cat latest-notes.md
           } > release-notes.md
 
           gh release delete apk-latest --cleanup-tag -y || true
-          gh release create apk-latest HanziQuery.apk \
+          gh release create apk-latest HanziQuery_latest.apk \
             --title "识读字查询 ${VERSION:-（最新）}" \
             --notes-file release-notes.md \
             --latest
